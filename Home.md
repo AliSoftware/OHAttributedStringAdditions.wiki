@@ -1,6 +1,6 @@
 # F.A.Q.
 
-## How do I detect a link in a UILabel
+#### How do I detect a **link** in a **UILabel**?
 
 Unlike `UITextView`, `UILabel`s don't have a delegate method called when a linked is tapped. It is up to you to detect the tap and the determine if it happened on a character that has an associated link, and act accordingly.
 
@@ -58,7 +58,7 @@ My solution to implement this (iOS7+) uses TextKit's `NSLayoutManager` to comput
 
 You can now set the `attributedText` property of your `UILabel` to an `NSAttributedString` with a link in it:
 
-```
+```objc
 NSMutableAttributedString* str = [NSMutableAttributedString attributedStringWithString:@"Hello world!"];
 NSURL* url = [NSURL URLWithString:@"https://github.com"];
 [str setURL:someURL range:NSMakeRange(6,5)];
