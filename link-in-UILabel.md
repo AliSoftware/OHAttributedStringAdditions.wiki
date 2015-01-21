@@ -1,4 +1,4 @@
-# How to detect when a link is tapped in a UILabel?
+### How to detect when a link is tapped in a UILabel?
 
 Here is a suggestion to how to do it:
 
@@ -61,4 +61,4 @@ NSURL* url = [NSURL URLWithString:@"https://github.com"];
 self.label.attributedText = str;
 ```
 
-> Given this implementation, you can even add more than one `UILabel` to your interface and add an `UITapGestureRecognized` to each of them with the same `handleLabelTap:` action/callback for all of them. The `label:didTapOnURL:` method will be called if an URL has been tapped on any of those labels and you can test which label and URL to act accordingly.
+> Note: Given this implementation, you can even add more than one `UILabel` to your interface and add an `UITapGestureRecognized` to each of them with the same `handleLabelTap:` action/callback for all of them. The `label:didTapOnURL:` method will be called if an URL has been tapped on any of those labels and you can test which label and URL to act accordingly.
