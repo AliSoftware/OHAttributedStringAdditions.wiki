@@ -18,7 +18,8 @@ Once you have built the RegExp, the rest is pretty straightforward as you can st
 ```objc
 NSMutableAttributedString* attrStr = …;
 
-NSRegularExpression* hashTagRegExp = [NSRegularExpression regularExpressionWithPattern:@"\\B#\\w+" options:0 error:nil];
+NSString* pattern = @"\\B#\\w+";
+NSRegularExpression* hashTagRegExp = [NSRegularExpression regularExpressionWithPattern:pattern options:0 error:nil];
 NSString* str = attrStr.string; // The plain text we will iterate over
 
 [hashTagRegExp enumerateMatchesInString:str options:0 range:NSMakeRange(0,str.length)
@@ -28,9 +29,10 @@ NSString* str = attrStr.string; // The plain text we will iterate over
     NSString* tag = [[str substringWithRange:match.range] substringFromIndex:1]; // get the tag without the "#"
     NSString* linkURLString = [NSString stringWithFormat:@"tag:%@", tag]; // build a "tag:xxx" link
     [attrStr setLink:[NSURL URLWithString:linkURLString] range:match.range]; // add the URL
-    [attrStr setTextColor:[UIColor blueColor] range:match.range]; // color it blue
+    // also, color it blue
+    [attrStr setTextColor:[UIColor blueColor] range:match.range];
 }];
 
 // Once there, attester will have its hashtags colored in blue and "tag:xxx" URLs associated with them
-// so you can use that later to detect which tag has been tapped, etc.
+// so you can use that later to detect which tag has been tapped using `-[NSURL host]` to extract that `xxx` part
 ```
