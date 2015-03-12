@@ -1,6 +1,16 @@
 ### How to detect when a link is tapped in a UILabel?
 
-Here is a suggestion to how to do it:
+#### Best solution: prefer using a non-editable  UITextView
+
+If you really need to support links, I strongly suggest to use an `UITextView` (configured with its property `editable=NO`) instead of an `UILabel`. `UITextView` natively comes with support for URL links and have a dedicated delegate method for that (`-textView:shouldInteractWithURL:inRange:`). It's all built-in, so why bother?
+
+Moreover, `UITextView` exposes its underlying `NSLayoutManager` and `NSTextContainer` so that we can use Apple's TextKit to compute the position of each character, which character is at the given coordinate (e.g. which character is drawn at that tapped `CGPoint`, etc) and more. By contrast `UILabel` does not expose its `NSLayoutManager` or `NSTextContainer`.
+
+#### If you really need to stick with UILabel
+
+`OHAttributedStringAdditions` introduced a new `UILabel` category in version `1.3.0` that allows you to compute (the best we could, using TextKit) the index of the character that lies under a given `CGPoint`.
+
+That way it is now easy to detect the URL that lies under the tapped point of an UILabel:
 
 * Ensure the `userInteractionEnabled` property of your `UILabel` is set to `YES`
 * Add an `UITapGestureRecognizer` on your `UILabel`, and associate it with a `selector`/IBAction (let's call it `handleLabelTap:`)
@@ -10,57 +20,17 @@ Here is a suggestion to how to do it:
 - (IBAction)handleLabelTap:(UITapGestureRecognizer *)tapGR
 {
     // Only execute the rest of the code if the gesture ended (not during its intermediate states)
-    if (tapGR.state != UIGestureRecognizerStateEnded) return;
-
-    // Get the tapped label and the point where the tap occurred in the label
-    UILabel* label = (UILabel*)tapGR.recognizedView;
-    CGPoint tapPoint = [tapGR locationInView:label];
-
-    // Create the layoutManager & textContainer to compute how characters are positionned
-    NSLayoutManager *layoutManager = [NSLayoutManager new];
-    NSTextStorage *textStorage = [[NSTextStorage alloc] initWithAttributedString:label.attributedText];
-    [textStorage addLayoutManager:layoutManager];
-    
-    NSTextContainer *textContainer = [[NSTextContainer alloc] initWithSize:label.bounds.size];
-    textContainer.lineFragmentPadding  = 0;
-    textContainer.maximumNumberOfLines = (NSUInteger)label.numberOfLines;
-    textContainer.lineBreakMode = label.lineBreakMode;
-    [layoutManager addTextContainer:textContainer];
-    
-    // ask the layoutManager which character is under this tapped point
-    NSUInteger charIdx = [layoutManager characterIndexForPoint:tapPoint
-                                               inTextContainer:textContainer
-                      fractionOfDistanceBetweenInsertionPoints:NULL];
-
-    // the previous method returns the last character if the point is past the last char
-    // so we ensure the tap is not after the end of the text
-    CGRect textRect = [layoutManager usedRectForTextContainer:textContainer];
-    if (CGRectContainsPoint(textRect, tapPoint))
+    if (tapGR.state == UIGestureRecognizerStateEnded)
     {
-        // Get the underlying URL.
-        NSURL* url = [label.attributedText URLAtIndex:charIdx effectiveRange:NULL];
-        if (url)
+        CGPoint tapPoint = [tapGR locationInView:self.footerLabel];
+        NSUInteger pos = [self.footerLabel characterIndexAtPoint:tapPoint];
+        if (pos != NSNotFound)
         {
-            [self label:label didTapOnURL:url];
+            NSURL* urlTapped = [self.footerLabel.attributedText URLAtIndex:pos effectiveRange:NULL];
+            if (urlTapped) [[UIApplication sharedApplication] openURL:urlTapped];
         }
     }
 }
-
-- (void)label:(UILabel*)label didTapOnURL:(NSURL*)url
-{
-  // Act accordingly
-}
 ```
 
-You can now set the `attributedText` property of your `UILabel` to an `NSAttributedString` with a link in it:
-
-```objc
-NSMutableAttributedString* str = [NSMutableAttributedString attributedStringWithString:@"Hello world!"];
-NSURL* url = [NSURL URLWithString:@"https://github.com"];
-[str setURL:someURL range:NSMakeRange(6,5)];
-self.label.attributedText = str;
-```
-
-> Note: Given this implementation, you can even add more than one `UILabel` to your interface and add an `UITapGestureRecognized` to each of them with the same `handleLabelTap:` action/callback for all of them. The `label:didTapOnURL:` method will be called if an URL has been tapped on any of those labels and you can test which label and URL to act accordingly.
-
-I will probably add a category on `UILabel` to propose this code directly in my code some day, in the meantime you can freely copy/paste it directly.
+For more info, see the `AttributedStringDemo` project provided in this GitHub repository. Similar code has been used to implement that in `ASDViewController.m`.
