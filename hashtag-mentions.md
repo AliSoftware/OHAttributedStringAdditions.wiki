@@ -7,11 +7,9 @@ The easiest way to do that is using an `NSRegularExpression`. The trick is to us
 * For Hashtags (`#hashtag`), the regular expression to use is `\B#\w+`
 * For Twitter mentions (`@mention`), the regular expression is pretty similar: `\B@\w+`
 
-This RegExp detects a `#` (for hashtag) or a `@` (for mention) that is at a word boundary `\B` (so not in the middle of a word, to avoid detecting for example email addresses `foo@bar.com` as a `@bar` mention), followed by one or more word-character (alphanumeric character, dash, etc) `\w`.
-
 > Note: Remember to double-escape backslashes when using strings as a quoted literals in your source code, so one should actually use `@"\\B#\\w+"` in your source code for the `NSString` literal.
 
-Once you have built the RegExp, the rest is pretty straightforward as you can stuff like enumerate all matches in a given string and do whatever you want with each match, like changing its font color, adding a link to that range of text, etc.
+The rest is pretty straightforward as you can use the RegExp to enumerate all matches in a given string and do whatever you want with each match (like changing its font color, adding a link to that range of text, etc.)
 
 ### Complete example:
 
