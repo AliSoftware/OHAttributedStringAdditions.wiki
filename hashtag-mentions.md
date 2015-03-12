@@ -27,10 +27,10 @@ NSString* str = attrStr.string; // The plain text we will iterate over
     NSString* tag = [[str substringWithRange:match.range] substringFromIndex:1]; // get the tag without the "#"
     NSString* linkURLString = [NSString stringWithFormat:@"tag:%@", tag]; // build a "tag:xxx" link
     [attrStr setLink:[NSURL URLWithString:linkURLString] range:match.range]; // add the URL
-    // also, color it blue
-    [attrStr setTextColor:[UIColor blueColor] range:match.range];
+    [attrStr setTextColor:[UIColor blueColor] range:match.range]; // also, color it blue
 }];
 
-// Once there, attester will have its hashtags colored in blue and "tag:xxx" URLs associated with them
+// Once there, 'attrStr' will have its hashtags colored in blue and a "tag:xxx" URLs associated with them
 // so you can use that later to detect which tag has been tapped using `-[NSURL host]` to extract that `xxx` part
+// from the custom-built URL.
 ```
