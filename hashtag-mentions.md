@@ -26,7 +26,7 @@ NSString* str = attrStr.string; // The plain text we will iterate over
     // For each "#xxx" hashtag found, add a custom link:
     NSString* tag = [[str substringWithRange:match.range] substringFromIndex:1]; // get the tag without the "#"
     NSString* linkURLString = [NSString stringWithFormat:@"tag:%@", tag]; // build a "tag:xxx" link
-    [attrStr setLink:[NSURL URLWithString:linkURLString] range:match.range]; // add the URL
+    [attrStr setURL:[NSURL URLWithString:linkURLString] range:match.range]; // add the URL
     [attrStr setTextColor:[UIColor blueColor] range:match.range]; // also, color it blue
 }];
 
