@@ -13,7 +13,7 @@ Moreover, `UITextView` exposes its underlying `NSLayoutManager` and `NSTextConta
 That way it is now easy to detect the URL that lies under the tapped point of an UILabel:
 
 * Ensure the `userInteractionEnabled` property of your `UILabel` is set to `YES`
-* Add an `UITapGestureRecognizer` on your `UILabel`, and associate it with a `selector`/IBAction (let's call it `handleLabelTap:`)
+* Add an `UITapGestureRecognizer` on your `UILabel`, and associate it with a `selector` / `@IBAction` (let's call it `handleLabelTap:`)
 * Implement that callback this way:
 
 ```objc
